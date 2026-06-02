@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyMatch — Personalized Study Technique Recommender</title>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #f9fafb;
+            color: #1f2937;
+            line-height: 1.6;
+            padding: 2rem 1rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 0.25rem;
+            letter-spacing: -0.02em;
+        }
+        .subhead {
+            font-size: 1rem;
+            color: #4b5563;
+            margin-bottom: 2rem;
+        }
+        .hero-card {
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 2rem;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+            margin-bottom: 2rem;
+            border: 1px solid #f3f4f6;
+        }
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #374151;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 16px;
+            font-size: 1rem;
+            transition: border-color 0.15s;
+            background: #f9fafb;
+        }
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #6366f1;
+            background: #ffffff;
+        }
+        .suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin: 0.75rem 0 1.5rem 0;
+        }
+        .suggestion-chip {
+            background: #eef2ff;
+            color: #4338ca;
+            padding: 0.35rem 1rem;
+            border-radius: 100px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.1s;
+            border: 1px solid #c7d2fe;
+        }
+        .suggestion-chip:hover {
+            background: #c7d2fe;
+        }
+        button.primary {
+            background: #6366f1;
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 1rem;
+            padding: 0.75rem 2rem;
+            border: none;
+            border-radius: 100px;
+            cursor: pointer;
+            transition: background 0.15s, transform 0.1s;
+            box-shadow: 0 2px 8px rgba(99,102,241,0.3);
+        }
+        button.primary:hover {
+            background: #4f46e5;
+            transform: translateY(-1px);
+        }
+        button.primary:active {
+            transform: translateY(0);
+        }
+        .error {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+            padding: 1rem;
+            border-radius: 16px;
+            margin-bottom: 1.5rem;
+        }
+        .results {
+            margin-top: 2rem;
+        }
+        .result-card {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+            border: 1px solid #f3f4f6;
+            transition: box-shadow 0.15s;
+        }
+        .result-card:hover {
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .result-name {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #111827;
+        }
+        .result-score {
+            font-size: 0.9rem;
+            background: #eef2ff;
+            color: #4338ca;
+            padding: 0.2rem 0.8rem;
+            border-radius: 100px;
+            font-weight: 600;
+        }
+        .result-blurb {
+            margin: 0.5rem 0;
+            color: #4b5563;
+            font-size: 0.95rem;
+        }
+        .result-explanation {
+            background: #f0fdf4;
+            border-left: 4px solid #22c55e;
+            padding: 0.75rem 1rem;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            color: #14532d;
+            margin: 0.75rem 0 0.5rem 0;
+        }
+        .result-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            margin-top: 0.75rem;
+        }
+        .thumb-btn {
+            background: none;
+            border: 1px solid #d1d5db;
+            border-radius: 100px;
+            padding: 0.3rem 1rem;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.1s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            font-weight: 500;
+        }
+        .thumb-btn:hover {
+            border-color: #6366f1;
+            background: #eef2ff;
+        }
+        .thumb-btn[data-active="up"] {
+            border-color: #22c55e;
+            background: #dcfce7;
+        }
+        .thumb-btn[data-active="down"] {
+            border-color: #ef4444;
+            background: #fef2f2;
+        }
+        .tag-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.3rem 0.5rem;
+            margin: 0.5rem 0 0 0;
+        }
+        .tag {
+            color: #6b7280;
+            font-size: 0.75rem;
+            background: #f3f4f6;
+            padding: 0.15rem 0.6rem;
+            border-radius: 100px;
+        }
+        .feedback-flash {
+            font-size: 0.8rem;
+            color: #6b7280;
+            margin-left: 0.5rem;
+        }
+        @media (max-width: 600px) {
+            body { padding: 1rem; }
+            .hero-card { padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <h1>🧠 StudyMatch</h1>
+    <p class="subhead">Tell us how you learn. We'll find the technique that clicks.</p>
+
+    <div class="hero-card">
+        <form method="POST" id="rec-form">
+            <label for="learning_tags">Describe your learning style or traits (comma-separated)</label>
+            <input type="text" name="learning_tags" id="learning_tags" 
+                   placeholder="e.g. visual, short attention, deep understanding, memory"
+                   value="{{ user_tags }}">
+            <div class="suggestions">
+                <span class="suggestion-chip" onclick="addTag('visual')">visual</span>
+                <span class="suggestion-chip" onclick="addTag('memory')">memory</span>
+                <span class="suggestion-chip" onclick="addTag('short attention')">short attention</span>
+                <span class="suggestion-chip" onclick="addTag('deep understanding')">deep understanding</span>
+                <span class="suggestion-chip" onclick="addTag('creative')">creative</span>
+                <span class="suggestion-chip" onclick="addTag('systematic')">systematic</span>
+                <span class="suggestion-chip" onclick="addTag('procrastination')">procrastination</span>
+                <span class="suggestion-chip" onclick="addTag('note-taking')">note-taking</span>
+            </div>
+            <button type="submit" class="primary">🎯 Recommend</button>
+        </form>
+    </div>
+
+    {% if error %}
+        <div class="error">{{ error }}</div>
+    {% endif %}
+
+    {% if recommended %}
+        <div class="results">
+            <h2 style="font-weight:600; font-size:1.3rem; margin-bottom:1rem;">Your personalized techniques</h2>
+            {% for r in recommended %}
+            <div class="result-card" data-id="{{ r.id }}">
+                <div class="result-header">
+                    <span class="result-name">{{ r.name }}</span>
+                    <span class="result-score">score {{ r.score }}</span>
+                </div>
+                <div class="result-blurb">{{ r.blurb }}</div>
+                <div class="result-explanation">
+                    {{ r.explanation | safe }}
+                </div>
+                <div class="tag-list">
+                    {% for t in r.tags %}
+                        <span class="tag">{{ t }}</span>
+                    {% endfor %}
+                </div>
+                <div class="result-actions">
+                    <button class="thumb-btn" data-id="{{ r.id }}" data-direction="up" onclick="sendFeedback(this)">👍</button>
+                    <button class="thumb-btn" data-id="{{ r.id }}" data-direction="down" onclick="sendFeedback(this)">👎</button>
+                    <span class="feedback-flash" id="flash-{{ r.id }}"></span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <script>
+        function addTag(tag) {
+            const input = document.getElementById('learning_tags');
+            const current = input.value.trim();
+            if (current) {
+                const tags = current.split(',').map(s => s.trim());
+                if (!tags.includes(tag)) {
+                    tags.push(tag);
+                    input.value = tags.join(', ');
+                }
+            } else {
+                input.value = tag;
+            }
+            input.focus();
+        }
+
+        function sendFeedback(btn) {
+            const id = btn.getAttribute('data-id');
+            const direction = btn.getAttribute('data-direction');
+            fetch('/feedback', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: id, direction: direction })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'ok') {
+                    const flash = document.getElementById('flash-' + id);
+                    flash.textContent = direction === 'up' ? '👍 saved' : '👎 saved';
+                    setTimeout(() => flash.textContent = '', 2000);
+                    // toggle active style
+                    const up = document.querySelector(`.thumb-btn[data-id="${id}"][data-direction="up"]`);
+                    const down = document.querySelector(`.thumb-btn[data-id="${id}"][data-direction="down"]`);
+                    if (direction === 'up') {
+                        up.setAttribute('data-active', 'up');
+                        down.removeAttribute('data-active');
+                    } else {
+                        down.setAttribute('data-active', 'down');
+                        up.removeAttribute('data-active');
+                    }
+                }
+            })
+            .catch(err => console.error('Feedback error', err));
+        }
+
+        // On page load, if there are already recommended cards, attach click listeners
+        // Not necessary because we use onclick inline, but fine.
+    </script>
+</body>
+</html>
